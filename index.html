@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+    <title>LogiRoute AI - Route Suggestion & Logistics Dashboard</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet.js Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="/style.css">
+  
+  <!-- FontAwesome Icons for additional support -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <!-- App Wrapper -->
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <i data-lucide="route" class="logo-svg"></i>
+        </div>
+        <div class="brand-text">
+          <h1>LogiRoute <span>AI</span></h1>
+          <span class="brand-subtitle">Logistics Intelligence</span>
+        </div>
+      </div>
+      
+      <nav class="nav-menu">
+        <ul>
+          <li class="nav-item active" data-target="dashboard">
+            <a href="#">
+              <i data-lucide="layout-dashboard"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item" data-target="suggest">
+            <a href="#">
+              <i data-lucide="map"></i>
+              <span>Route Suggestion</span>
+            </a>
+          </li>
+          <li class="nav-item" data-target="validation">
+            <a href="#">
+              <i data-lucide="shield-check"></i>
+              <span>Staff Validations</span>
+              <span class="badge" id="validation-badge">5</span>
+            </a>
+          </li>
+          <li class="nav-item" data-target="history">
+            <a href="#">
+              <i data-lucide="history"></i>
+              <span>Shipment History</span>
+            </a>
+          </li>
+          <li class="nav-item" data-target="analytics">
+            <a href="#">
+              <i data-lucide="bar-chart-3"></i>
+              <span>Analytics</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100" alt="Sarah Jenkins" class="user-avatar">
+          <div class="user-info">
+            <span class="user-name">Sarah Jenkins</span>
+            <span class="user-role">Operations Manager</span>
+          </div>
+        </div>
+        <button class="logout-btn" title="Logout">
+          <i data-lucide="log-out"></i>
+        </button>
+      </div>
+    </aside>
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-toggle">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="breadcrumb">
+            <span class="crumb-parent">LogiRoute AI</span>
+            <span class="crumb-separator"><i data-lucide="chevron-right"></i></span>
+            <span class="crumb-current" id="current-page-title">Dashboard</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="system-time" id="live-time">
+            <i data-lucide="clock"></i>
+            <span>30 May 2026, 12:54 PM</span>
+          </div>
+          <div class="notification-bell">
+            <i data-lucide="bell"></i>
+            <span class="bell-badge">3</span>
+          </div>
+          <div class="status-indicator">
+            <span class="status-dot online"></span>
+            <span class="status-text">AI Core Online</span>
+          </div>
+        </div>
+      </header>
+      <!-- Panel Content Container -->
+      <div class="panel-container">
+        
+        <!-- PANEL 1: DASHBOARD VIEW -->
+        <section id="dashboard-view" class="view-panel active">
+          <!-- Welcome Banner -->
+          <div class="welcome-banner">
+            <div class="banner-content">
+              <h2>Good afternoon, Sarah</h2>
+              <p>AI models have generated 12 new route suggestions today. 5 require urgent manual staff validation.</p>
+            </div>
+            <div class="banner-cta">
+              <button class="btn btn-primary" onclick="app.switchTab('suggest')">
+                <i data-lucide="plus-circle"></i> New Shipment
+              </button>
+            </div>
+          </div>
+          
+          <!-- Analytics Summary Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-title">Total Shipments</span>
+                <div class="kpi-icon blue"><i data-lucide="package"></i></div>
+              </div>
+              <div class="kpi-value">1,482</div>
+              <div class="kpi-footer">
+                <span class="trend positive"><i data-lucide="trending-up"></i> +12%</span>
+                <span class="trend-label">vs last month</span>
+              </div>
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-title">AI Approval Rate</span>
+                <div class="kpi-icon green"><i data-lucide="thumbs-up"></i></div>
+              </div>
+              <div class="kpi-value">94.8%</div>
+              <div class="kpi-footer">
+                <span class="trend positive"><i data-lucide="trending-up"></i> +0.6%</span>
+                <span class="trend-label">staff validation rate</span>
+              </div>
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-title">Pending Validation</span>
+                <div class="kpi-icon yellow"><i data-lucide="alert-circle"></i></div>
+              </div>
+              <div class="kpi-value" id="dashboard-pending-count">5</div>
+              <div class="kpi-footer">
+                <span class="trend warning"><i data-lucide="clock"></i> Avg: 8m</span>
+                <span class="trend-label">review queue time</span>
+              </div>
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-title">Est. Cost Savings</span>
+                <div class="kpi-icon purple"><i data-lucide="dollar-sign"></i></div>
+              </div>
+              <div class="kpi-value">$142,860</div>
+              <div class="kpi-footer">
+                <span class="trend positive"><i data-lucide="trending-up"></i> +18.4%</span>
+                <span class="trend-label">fuel & route optimization</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Dashboard Layout Grid -->
+          <div class="dashboard-grid">
+            <!-- Active Shipments Map / Overview -->
+            <div class="grid-card map-card col-span-2">
+              <div class="card-header">
+                <h3>Global Transit Network</h3>
+                <div class="card-actions">
+                  <span class="badge badge-light"><span class="status-dot green animate"></span> 18 Active Transits</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="dashboard-map" class="mini-map-container"></div>
+              </div>
+            </div>
+            
+            <!-- Quick Validations -->
+            <div class="grid-card">
+              <div class="card-header">
+                <h3>Validation Queue</h3>
+                <a href="#" class="card-link-action" onclick="app.switchTab('validation')">View All</a>
+              </div>
+              <div class="card-body">
+                <div class="quick-validation-list" id="quick-validation-list">
+                  <!-- JS populated -->
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Second Row: Recent History & Mode Mix -->
+          <div class="dashboard-grid mt-6">
+            <!-- Recent Shipments Table -->
+            <div class="grid-card col-span-2">
+              <div class="card-header">
+                <h3>Recent Suggestions & Status</h3>
+                <button class="btn btn-secondary btn-sm" onclick="app.switchTab('history')">View Full History</button>
+              </div>
+              <div class="card-body">
+                <div class="table-container">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Shipment ID</th>
+                        <th>Origin & Dest</th>
+                        <th>Cargo Type</th>
+                        <th>Urgency</th>
+                        <th>Selected Route Mode</th>
+                        <th>Cost</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dashboard-recent-table">
+                      <!-- JS populated -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Quick Analytics Mix -->
+            <div class="grid-card">
+              <div class="card-header">
+                <h3>Transport Mode Share</h3>
+              </div>
+              <div class="card-body flex-center">
+                <div class="chart-wrapper-mini">
+                  <canvas id="modeSharePieChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- PANEL 2: ROUTE SUGGESTION VIEW -->
+        <section id="suggest-view" class="view-panel">
+          <div class="suggest-grid">
+            <!-- Suggestion Input & Results Panel -->
+            <div class="suggest-sidebar">
+              <div class="grid-card">
+                <div class="card-header">
+                  <h3>New Shipment Details</h3>
+                </div>
+                <div class="card-body">
+                  <form id="shipment-form" onsubmit="event.preventDefault(); app.generateSuggestions();">
+                    <div class="form-group">
+                      <label for="shipment-origin"><i data-lucide="map-pin" class="form-icon"></i> Origin Hub</label>
+                      <select id="shipment-origin" class="form-control" required>
+                        <option value="" disabled selected>Select Origin</option>
+                        <!-- JS populated hubs -->
+                      </select>
+                    </div>
+                    
+                    <div class="form-group">
+                      <label for="shipment-destination"><i data-lucide="navigation" class="form-icon"></i> Destination Hub</label>
+                      <select id="shipment-destination" class="form-control" required>
+                        <option value="" disabled selected>Select Destination</option>
+                        <!-- JS populated hubs -->
+                      </select>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-group col-6">
+                        <label for="shipment-cargo"><i data-lucide="package" class="form-icon"></i> Cargo Type</label>
+                        <select id="shipment-cargo" class="form-control" required>
+                          <option value="Standard">Standard Dry</option>
+                          <option value="Refrigerated">Refrigerated</option>
+                          <option value="Hazardous">Hazardous (Hazmat)</option>
+                          <option value="Fragile">Fragile / High-Value</option>
+                          <option value="Oversized">Oversized</option>
+                        </select>
+                      </div>
+                      
+                      <div class="form-group col-6">
+                        <label for="shipment-weight"><i data-lucide="weight" class="form-icon"></i> Weight (kg)</label>
+                        <input type="number" id="shipment-weight" class="form-control" placeholder="e.g. 15000" min="1" required>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-group col-6">
+                        <label for="shipment-urgency"><i data-lucide="alert-triangle" class="form-icon"></i> Urgency</label>
+                        <select id="shipment-urgency" class="form-control" required>
+                          <option value="Low">Low (Eco)</option>
+                          <option value="Medium" selected>Medium (Standard)</option>
+                          <option value="High">High (Express)</option>
+                          <option value="Critical">Critical (Next Flight)</option>
+                        </select>
+                      </div>
+                      
+                      <div class="form-group col-6">
+                        <label for="shipment-temp"><i data-lucide="thermometer" class="form-icon"></i> Temp Control</label>
+                        <select id="shipment-temp" class="form-control">
+                          <option value="Ambient">Ambient</option>
+                          <option value="Chilled">Chilled (2-8°C)</option>
+                          <option value="Frozen">Frozen (&lt;-18°C)</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-options">
+                      <span class="options-title">AI Routing Constraints</span>
+                      
+                      <label class="toggle-switch">
+                        <input type="checkbox" id="avoid-tolls">
+                        <span class="slider"></span>
+                        <span class="toggle-label">Avoid Toll Roads</span>
+                      </label>
+                      
+                      <label class="toggle-switch">
+                        <input type="checkbox" id="prefer-rail">
+                        <span class="slider"></span>
+                        <span class="toggle-label">Prefer Rail (Lower CO2)</span>
+                      </label>
+                      <label class="toggle-switch">
+                        <input type="checkbox" id="minimize-border">
+                        <span class="slider"></span>
+                        <span class="toggle-label">Minimize Border Crossings</span>
+                      </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg" id="btn-generate-route">
+                      <i data-lucide="cpu" class="animate-pulse"></i> Generate AI Suggestion
+                    </button>
+                  </form>
+                </div>
+              </div>
+              <!-- AI Route Selection Cards -->
+              <div id="ai-results-container" class="ai-results-container hidden">
+                <h4 class="section-title">AI Generated Suggestions</h4>
+                
+                <!-- Cards will be generated dynamically -->
+                <div class="route-cards-list" id="route-cards-list"></div>
+              </div>
+            </div>
+            
+            <!-- Map and Detailed Route Info Panel -->
+            <div class="suggest-main">
+              <!-- Route Map -->
+              <div class="grid-card full-height-map">
+                <div class="card-header">
+                  <h3 id="routing-map-title">Interactive Route Path</h3>
+                  <div class="map-legend">
+                    <span class="legend-item"><span class="legend-line optimal"></span> Optimal</span>
+                    <span class="legend-item"><span class="legend-line express"></span> Express</span>
+                    <span class="legend-item"><span class="legend-line budget"></span> Eco-Budget</span>
+                  </div>
+                </div>
+                <div class="card-body relative-body">
+                  <div id="suggestion-map" class="main-map-container"></div>
+                  
+                  <div id="map-placeholder-info" class="map-overlay-info">
+                    <i data-lucide="navigation-2" class="placeholder-icon animate-bounce"></i>
+                    <h4>Configure Shipment and Generate suggestions to view paths</h4>
+                    <p>Enter origin, destination, weight, and urgency. Our AI will analyze historical traffic, marine congestion, weather, and toll routes to plan the optimal path.</p>
+                  </div>
+                </div>
+              </div>
+              <!-- Detailed Leg Timeline & Cost Breakdown -->
+              <div id="route-details-panel" class="grid-card mt-6 hidden">
+                <div class="card-header border-bottom">
+                  <div>
+                    <h3 id="details-route-name">Optimal Route Details</h3>
+                    <p class="text-muted" id="details-route-summary">Shanghai Hub to Rotterdam Port via Multimodal</p>
+                  </div>
+                  <button class="btn btn-success" id="btn-submit-validation">
+                    <i data-lucide="check-circle2"></i> Send to Staff Validation
+                  </button>
+                </div>
+                
+                <div class="card-body">
+                  <div class="details-grid">
+                    <!-- Leg Timeline -->
+                    <div class="details-timeline">
+                      <h4 class="sub-title"><i data-lucide="git-commit"></i> Transport Milestones & Transit legs</h4>
+                      <div class="timeline-steps" id="details-timeline-steps">
+                        <!-- JS populated legs -->
+                      </div>
+                    </div>
+                    
+                    <!-- Metrics & Cost categories -->
+                    <div class="details-metrics">
+                      <h4 class="sub-title"><i data-lucide="pie-chart"></i> Cost Categories & Efficiency</h4>
+                      
+                      <!-- Cost chart -->
+                      <div class="chart-container-detail">
+                        <canvas id="routeCostChart"></canvas>
+                      </div>
+                      <div class="info-metric-grid mt-4">
+                        <div class="info-metric-box">
+                          <span class="metric-label">Carbon Footprint</span>
+                          <span class="metric-val text-success" id="details-co2">2.4 Tons CO₂e</span>
+                          <span class="metric-sub" id="details-co2-saved">🌿 45% saved vs standard</span>
+                        </div>
+                        <div class="info-metric-box">
+                          <span class="metric-label">Risk Assessment</span>
+                          <span class="metric-val" id="details-risk">Low Risk (98%)</span>
+                          <span class="metric-sub" id="details-risk-desc">Weather & ports operational</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- PANEL 3: STAFF VALIDATION VIEW -->
+        <section id="validation-view" class="view-panel">
+          <div class="validation-header">
+            <div>
+              <h2>Pending Operational Approvals</h2>
+              <p>AI suggestions must be verified by staff to commit cargo bookings.</p>
+            </div>
+            <div class="filter-tabs">
+              <button class="filter-tab active" data-filter="all">All Pending (<span id="count-all">5</span>)</button>
+              <button class="filter-tab" data-filter="High">High/Critical Urgency (<span id="count-urgent">2</span>)</button>
+              <button class="filter-tab" data-filter="Standard">Standard (<span id="count-normal">3</span>)</button>
+            </div>
+          </div>
+          <!-- Pending list container -->
+          <div class="validation-list" id="validation-list-container">
+            <!-- JS populated cards -->
+          </div>
+        </section>
+        
+        <!-- PANEL 4: SHIPMENT HISTORY VIEW -->
+        <section id="history-view" class="view-panel">
+          <div class="grid-card">
+            <div class="card-header border-bottom flex-column-mobile gap-3">
+              <div>
+                <h3>Shipment Log & Route History</h3>
+                <p class="text-muted">A full historical ledger of all planned, pending, and completed routes.</p>
+              </div>
+              <div class="search-filter-bar">
+                <div class="search-input-wrapper">
+                  <i data-lucide="search" class="search-icon"></i>
+                  <input type="text" id="history-search" placeholder="Search ID, origin, cargo..." onkeyup="app.filterHistory()">
+                </div>
+                
+                <select id="history-filter-cargo" class="form-control-sm" onchange="app.filterHistory()">
+                  <option value="All">All Cargo</option>
+                  <option value="Standard">Standard Dry</option>
+                  <option value="Refrigerated">Refrigerated</option>
+                  <option value="Hazardous">Hazardous</option>
+                  <option value="Fragile">Fragile</option>
+                  <option value="Oversized">Oversized</option>
+                </select>
+                <select id="history-filter-status" class="form-control-sm" onchange="app.filterHistory()">
+                  <option value="All">All Statuses</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Pending Review">Pending Review</option>
+                  <option value="In Transit">In Transit</option>
+                  <option value="Delivered">Delivered</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+              </div>
+            </div>
+            
+            <div class="card-body">
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Shipment ID</th>
+                      <th>Created Date</th>
+                      <th>Origin Hub</th>
+                      <th>Destination Hub</th>
+                      <th>Cargo Specifications</th>
+                      <th>Weight</th>
+                      <th>ETA (Days)</th>
+                      <th>Optimized Cost</th>
+                      <th>Carbon Savings</th>
+                      <th>Status</th>
+                      <th>Validation Log</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="history-table-body">
+                    <!-- JS populated -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- PANEL 5: ANALYTICS VIEW -->
+        <section id="analytics-view" class="view-panel">
+          <!-- Top Row KPI Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card glass">
+              <span class="kpi-title">Average Transit Reduction</span>
+              <div class="kpi-value">18.2 Hours</div>
+              <p class="text-sm text-muted mt-2">🌿 Total time saved across 1,482 transits</p>
+            </div>
+            <div class="kpi-card glass">
+              <span class="kpi-title">Fuel Cost Saved</span>
+              <div class="kpi-value">$94,250</div>
+              <p class="text-sm text-success mt-2">▲ 12.4% reduction in fuel consumption</p>
+            </div>
+            <div class="kpi-card glass">
+              <span class="kpi-title">CO₂e Displaced</span>
+              <div class="kpi-value">340.2 Tons</div>
+              <p class="text-sm text-emerald mt-2">🌿 Equal to planting 15,400 trees</p>
+            </div>
+            <div class="kpi-card glass">
+              <span class="kpi-title">Auto-Routing Match</span>
+              <div class="kpi-value">84.5%</div>
+              <p class="text-sm text-muted mt-2">⚡ Percentage of routes accepted directly</p>
+            </div>
+          </div>
+          <!-- Analytics Charts Layout -->
+          <div class="analytics-charts-grid mt-6">
+            <div class="grid-card">
+              <div class="card-header border-bottom">
+                <h3>Monthly Savings Matrix</h3>
+                <span class="text-muted text-sm">Comparing AI Routes to Traditional Carrier Routes</span>
+              </div>
+              <div class="card-body">
+                <div class="chart-container">
+                  <canvas id="monthlySavingsChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="grid-card">
+              <div class="card-header border-bottom">
+                <h3>Cost Category Distribution</h3>
+                <span class="text-muted text-sm">Where the budget is allocated on average</span>
+              </div>
+              <div class="card-body">
+                <div class="chart-container">
+                  <canvas id="costCategoryBarChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="grid-card col-span-2">
+              <div class="card-header border-bottom">
+                <h3>Carbon Efficiency by Mode Mix</h3>
+                <span class="text-muted text-sm">Carbon Intensity (gCO2/ton-km) compared to freight allocation</span>
+              </div>
+              <div class="card-body">
+                <div class="analytics-columns">
+                  <div class="col-chart">
+                    <div class="chart-container">
+                      <canvas id="carbonIntensityChart"></canvas>
+                    </div>
+                  </div>
+                  <div class="col-stats">
+                    <h4>Decarbonization Goals (2026 Target)</h4>
+                    <div class="progress-item">
+                      <div class="progress-header">
+                        <span>Sea & Rail Conversion</span>
+                        <span>74% Achieved</span>
+                      </div>
+                      <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: 74%"></div>
+                      </div>
+                    </div>
+                    
+                    <div class="progress-item">
+                      <div class="progress-header">
+                        <span>Bio-fuel Trucking Leg</span>
+                        <span>42% Achieved</span>
+                      </div>
+                      <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: 42%"></div>
+                      </div>
+                    </div>
+                    <div class="progress-item">
+                      <div class="progress-header">
+                        <span>Airport Electrification Hubs</span>
+                        <span>90% Achieved</span>
+                      </div>
+                      <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: 90%"></div>
+                      </div>
+                    </div>
+                    
+                    <div class="insight-box mt-4">
+                      <h5><i data-lucide="lightbulb" class="text-warning"></i> AI Recommendation</h5>
+                      <p class="text-sm">Rerouting 12% of high-urgency road cargo to expedited rail routes in the European corridor can save up to 45 tons of CO₂ and reduce toll expenses by $18,400 next month.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <!-- Detail Drawer / Modal for Shipment History Row Click -->
+  <div id="shipment-modal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="modal-header border-bottom">
+        <h3 id="modal-shipment-id">Shipment #SR-9481 Details</h3>
+        <button class="modal-close" onclick="app.closeModal()">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-grid">
+          <!-- Left Col: Details -->
+          <div class="modal-col-details">
+            <h4 class="modal-section-title"><i data-lucide="info"></i> Shipment Specifications</h4>
+            <div class="specs-grid">
+              <div class="spec-item">
+                <span class="spec-lbl">Origin</span>
+                <span class="spec-val" id="modal-origin">Shanghai, CN</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-lbl">Destination</span>
+                <span class="spec-val" id="modal-destination">Rotterdam, NL</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-lbl">Cargo Type</span>
+                <span class="spec-val" id="modal-cargo">Refrigerated</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-lbl">Weight</span>
+                <span class="spec-val" id="modal-weight">18,500 kg</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-lbl">Urgency</span>
+                <span class="spec-val" id="modal-urgency">Medium</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-lbl">Temperature</span>
+                <span class="spec-val" id="modal-temp">Chilled (4°C)</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-lbl">Optimized Cost</span>
+                <span class="spec-val" id="modal-cost">$18,450</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-lbl">ETA / Lead Time</span>
+                <span class="spec-val" id="modal-eta">14.5 Days</span>
+              </div>
+            </div>
+            
+            <h4 class="modal-section-title mt-6"><i data-lucide="shield-alert"></i> Staff Verification Audit Trail</h4>
+            <div class="audit-trail" id="modal-audit-trail">
+              <!-- JS populated -->
+            </div>
+          </div>
+          
+          <!-- Right Col: Map visualization of the path -->
+          <div class="modal-col-map">
+            <h4 class="modal-section-title"><i data-lucide="map-pinned"></i> Route Map</h4>
+            <div id="modal-map" class="modal-map-container"></div>
+            <div class="timeline-steps mt-4" id="modal-timeline-steps">
+              <!-- JS populated -->
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-top">
+        <button class="btn btn-secondary" onclick="app.closeModal()">Close Details</button>
+        <button class="btn btn-primary" id="modal-download-btn"><i data-lucide="download"></i> Export Cargo Sheet</button>
+      </div>
+    </div>
+  </div>
+  <!-- Staff Modify Route Modal -->
+  <div id="modify-modal" class="modal-overlay hidden">
+    <div class="modal-container modal-sm">
+      <div class="modal-header border-bottom">
+        <h3>Adjust Route Recommendation</h3>
+        <button class="modal-close" onclick="app.closeModifyModal()">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="text-sm text-muted mb-4">Manually overwrite transport modes or routing coordinates if operations demand it.</p>
+        
+        <form id="modify-route-form" onsubmit="event.preventDefault(); app.saveModifiedRoute();">
+          <input type="hidden" id="modify-shipment-idx">
+          
+          <div class="form-group">
+            <label for="modify-mode">Primary Transport Mode</label>
+            <select id="modify-mode" class="form-control">
+              <option value="Multimodal (Sea-Rail-Road)">Multimodal (Sea-Rail-Road)</option>
+              <option value="Multimodal (Air-Road)">Multimodal (Air-Road)</option>
+              <option value="All-Road Express">All-Road Express</option>
+              <option value="Rail Cargo Express">Rail Cargo Express</option>
+              <option value="Sea Freight Direct">Sea Freight Direct</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group col-6">
+              <label for="modify-cost">Manual Cost Override ($)</label>
+              <input type="number" id="modify-cost" class="form-control" min="1">
+            </div>
+            
+            <div class="form-group col-6">
+              <label for="modify-eta">Manual ETA (Days)</label>
+              <input type="number" id="modify-eta" class="form-control" step="0.1" min="0.1">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="modify-justification">Reason for Manual Overwrite</label>
+            <textarea id="modify-justification" class="form-control" rows="3" placeholder="Explain the adjustment (e.g. Sea Port Strike, Customs delay, Customer request)" required></textarea>
+          </div>
+          <div class="flex-end gap-2 mt-4">
+            <button type="button" class="btn btn-secondary" onclick="app.closeModifyModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Approve with Overrides</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- Leaflet Map JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Chart.js JS -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- App JS -->
+  <script type="module" src="/script.js"></script>
+
+
+</body>
+</html>
